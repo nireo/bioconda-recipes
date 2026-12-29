@@ -1,0 +1,47 @@
+{% set name = "merkat" %}
+{% set version = "0.1.0" %}
+{% set sha256 = "bad6dcacb317709477ac45c966fad84a7916ee719d50285f0ae0eb4cf501e48e" %}
+
+package:
+  name: {{ name }}
+  version: {{ version }}
+
+source:
+  url: https://github.com/nireo/merkat/archive/refs/tags/v{{ version }}.tar.gz
+  sha256: {{ sha256 }}
+
+build:
+  number: 0
+  run_exports:
+    - {{ pin_subpackage(name, max_pin="x.x") }}
+
+requirements:
+  build:
+    - {{ compiler('rust') }}
+    - {{ compiler('c') }}
+    - {{ stdlib('c') }}
+    - cargo-bundle-licenses
+
+test:
+  commands:
+    - merkat --version
+    - merkat --help
+    - printf ">r1\nACGTACGT\n" | merkat count -k 5 - | grep -q "^ACGTA"
+
+about:
+  home: https://github.com/nireo/merkat
+  dev_url: https://github.com/nireo/merkat
+  doc_url: https://github.com/nireo/merkat/blob/v{{ version }}/README.md
+  license: MIT
+  license_family: MIT
+  license_file:
+    - LICENSE
+    - THIRDPARTY.yml
+  summary: "Fast, exact k-mer counting for DNA: FASTA, FASTQ, BAM and CRAM to counts, databases and matrices, within a memory limit"
+
+extra:
+  additional-platforms:
+    - linux-aarch64
+    - osx-arm64
+  recipe-maintainers:
+    - nireo
